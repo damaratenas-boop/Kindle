@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Biblioteca Damar — Kindle Matcha (100% HTML/CSS)</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    background-color: #ffffff;
+    color: #000000;
+    font-family: "Bookerly", Georgia, "Times New Roman", serif;
+    line-height: 1.4;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 6px;
+  }
+
+  /* Ocultar inputs de control nativos */
+  .ctrl {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+  }
+
+  /* Barra superior Kindle Matcha */
+  .kindle-bar {
+    display: table;
+    width: 100%;
+    border-bottom: 2px solid #000000;
+    padding: 4px 2px;
+    margin-bottom: 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .kb-l { display: table-cell; text-align: left; }
+  .kb-r { display: table-cell; text-align: right; }
+
+  /* Navegación Principal 100% HTML (Labels vinculados a Radio Buttons) */
+  .nav-bar {
+    display: table;
+    width: 100%;
+    border: 2px solid #000000;
+    margin-bottom: 8px;
+    table-layout: fixed;
+  }
+  .nav-lbl {
+    display: table-cell;
+    width: 25%;
+    padding: 11px 2px;
+    border-right: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .nav-lbl:last-child { border-right: none; }
+
+  /* Estados activos de navegación */
+  #tab-portada:checked ~ .nav-bar label[for="tab-portada"],
+  #tab-estante:checked ~ .nav-bar label[for="tab-estante"],
+  #tab-inicio:checked ~ .nav-bar label[for="tab-inicio"],
+  #tab-rachas:checked ~ .nav-bar label[for="tab-rachas"] {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  .screen { display: none; }
+  #tab-portada:checked ~ #scr-portada,
+  #tab-estante:checked ~ #scr-estante,
+  #tab-inicio:checked ~ #scr-inicio,
+  #tab-rachas:checked ~ #scr-rachas {
+    display: block;
+  }
+
+  /* Botones estándar HTML (<label> y <a>) */
+  .btn {
+    display: inline-block;
+    padding: 8px 10px;
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    margin: 3px 3px 3px 0;
+    user-select: none;
+  }
+  .btn-dark {
+    background: #000000;
+    color: #ffffff;
+  }
+  .btn-full {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 11px;
+    margin: 6px 0;
+  }
+
+  /* ================= 1. PORTADA: CALAVERA CON LIBRO EN TINTA DIGITAL ================= */
+  .cover-outer {
+    border: 3px solid #000000;
+    padding: 6px;
+    background: #ffffff;
+  }
+  .cover-inner {
+    border: 2px solid #000000;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .cover-banner {
+    border: 2px solid #000000;
+    padding: 7px 4px;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .skull-svg {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    display: block;
+    margin: 0 auto 8px auto;
+  }
+  .cover-foot {
+    border: 2px solid #000000;
+    padding: 6px;
+    background: #ffffff;
+    margin-bottom: 6px;
+  }
+  .cover-foot-hdr {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .foot-row {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .foot-spine-lbl {
+    display: table-cell;
+    border: 2px solid #000000;
+    padding: 8px 3px;
+    background: #ffffff;
+    color: #000000;
+    font-family: Georgia, serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+  }
+  .foot-spine-lbl.inv {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* ================= 2. ESTANTERÍA INTERACTIVA 100% HTML ================= */
+  .book-card { display: none; }
+  #bk-1:checked ~ #scr-estante #card-1,
+  #bk-2:checked ~ #scr-estante #card-2,
+  #bk-3:checked ~ #scr-estante #card-3,
+  #bk-4:checked ~ #scr-estante #card-4,
+  #bk-5:checked ~ #scr-estante #card-5,
+  #bk-6:checked ~ #scr-estante #card-6,
+  #bk-7:checked ~ #scr-estante #card-7,
+  #bk-8:checked ~ #scr-estante #card-8 {
+    display: block;
+  }
+
+  .inspector {
+    display: table;
+    width: 100%;
+    border: 2px solid #000000;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .insp-left {
+    display: table-cell;
+    width: 102px;
+    height: 144px;
+    border: 2px solid #000000;
+    padding: 6px;
+    text-align: center;
+    vertical-align: middle;
+    background: #f0f0f0;
+  }
+  .insp-right {
+    display: table-cell;
+    padding-left: 10px;
+    vertical-align: top;
+  }
+  .insp-t { font-size: 17px; font-weight: bold; line-height: 1.2; }
+  .insp-a { font-style: italic; font-size: 13px; margin: 2px 0 5px 0; }
+  .insp-s { font-size: 11px; line-height: 1.35; margin-bottom: 6px; }
+  .badge {
+    display: inline-block;
+    border: 1.5px solid #000000;
+    padding: 2px 6px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9px;
+    font-weight: bold;
+    margin-right: 3px;
+    margin-bottom: 5px;
+  }
+
+  /* Barra de progreso controlada por radio buttons HTML */
+  .prog-tbl {
+    display: table;
+    width: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  .prog-bg {
+    height: 8px;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+  }
+  .prog-fg {
+    height: 100%;
+    background: #000000;
+  }
+
+  /* Filtros HTML */
+  .filters-tbl {
+    display: table;
+    width: 100%;
+    border: 2px solid #000000;
+    margin-bottom: 8px;
+    table-layout: fixed;
+  }
+  .flt-lbl {
+    display: table-cell;
+    padding: 8px 2px;
+    border-right: 1.5px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+  }
+  .flt-lbl:last-child { border-right: none; }
+
+  #flt-all:checked ~ #scr-estante label[for="flt-all"],
+  #flt-read:checked ~ #scr-estante label[for="flt-read"],
+  #flt-want:checked ~ #scr-estante label[for="flt-want"],
+  #flt-done:checked ~ #scr-estante label[for="flt-done"],
+  #flt-fave:checked ~ #scr-estante label[for="flt-fave"] {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* Repisa de Lomos Verticales */
+  .shelf-box {
+    border: 2px solid #000000;
+    border-bottom: none;
+    padding: 10px 5px 0 5px;
+    background: #f8f8f8;
+  }
+  .spines-tbl {
+    display: table;
+    width: 100%;
+    height: 205px;
+    table-layout: fixed;
+  }
+  .spine-cell {
+    display: table-cell;
+    height: 198px;
+    border: 2px solid #000000;
+    border-bottom: none;
+    vertical-align: middle;
+    text-align: center;
+    cursor: pointer;
+    padding: 4px 1px;
+  }
+  .st-0 { background: #ffffff; color: #000000; }
+  .st-1 { background: #e0e0e0; color: #000000; }
+  .st-2 { background: #1a1a1a; color: #ffffff; }
+  .st-3 { background: #cccccc; color: #000000; }
+
+  #bk-1:checked ~ #scr-estante label[for="bk-1"],
+  #bk-2:checked ~ #scr-estante label[for="bk-2"],
+  #bk-3:checked ~ #scr-estante label[for="bk-3"],
+  #bk-4:checked ~ #scr-estante label[for="bk-4"],
+  #bk-5:checked ~ #scr-estante label[for="bk-5"],
+  #bk-6:checked ~ #scr-estante label[for="bk-6"],
+  #bk-7:checked ~ #scr-estante label[for="bk-7"],
+  #bk-8:checked ~ #scr-estante label[for="bk-8"] {
+    border-top: 7px solid #000000;
+    outline: 2px solid #000000;
+    outline-offset: -4px;
+  }
+
+  /* Filtrado visual de lomos en la repisa con CSS puro */
+  #flt-read:checked ~ #scr-estante .cat-want,
+  #flt-read:checked ~ #scr-estante .cat-done,
+  #flt-want:checked ~ #scr-estante .cat-read,
+  #flt-want:checked ~ #scr-estante .cat-done,
+  #flt-done:checked ~ #scr-estante .cat-read,
+  #flt-done:checked ~ #scr-estante .cat-want,
+  #flt-fave:checked ~ #scr-estante .not-fave {
+    opacity: 0.22;
+  }
+
+  .vert-lbl {
+    writing-mode: vertical-rl;
+    -webkit-writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    -webkit-transform: rotate(180deg);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    max-height: 170px;
+    overflow: hidden;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .front-cover-cell {
+    display: table-cell;
+    width: 110px;
+    height: 198px;
+    border: 2px solid #000000;
+    border-bottom: none;
+    background: #141414;
+    color: #ffffff;
+    vertical-align: middle;
+    text-align: center;
+    padding: 8px 4px;
+    cursor: pointer;
+  }
+  .shelf-ledge {
+    height: 12px;
+    background: #000000;
+    border: 2px solid #000000;
+    margin-bottom: 8px;
+  }
+
+  /* Lector Nativo 100% HTML (Checkbox toggle + tamaño de fuente CSS) */
+  .reader-box {
+    display: none;
+    border: 3px solid #000000;
+    padding: 10px;
+    margin-top: 8px;
+    background: #ffffff;
+  }
+  .rdr-toggle:checked ~ .reader-box {
+    display: block;
+  }
+  .reader-txt {
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 8px 2px;
+    border-top: 1.5px solid #000;
+    margin-top: 6px;
+  }
+  #font-lg:checked ~ #scr-estante .reader-txt {
+    font-size: 20px;
+  }
+  #font-lg:checked ~ #scr-estante label[for="font-lg"] {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* Estado Favorito por libro */
+  .fav-chk:checked + .fav-btn {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* Opciones Kindle desplegables con HTML nativo (<details>) */
+  details.kindle-details {
+    border: 2px solid #000000;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: #ffffff;
+  }
+  details.kindle-details summary {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+  .details-body {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1.5px solid #000000;
+  }
+
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 7px;
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  /* ================= 3. INICIO / DASHBOARD ================= */
+  .box {
+    border: 2px solid #000000;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .box-dark {
+    border: 2px solid #000000;
+    background: #141414;
+    color: #ffffff;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .two-col {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 8px;
+  }
+  .c-l { display: table-cell; width: 50%; padding-right: 4px; vertical-align: top; }
+  .c-r { display: table-cell; width: 50%; padding-left: 4px; vertical-align: top; }
+
+  .min-chk:checked + label.btn {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* ================= 4. CALENDARIO RACHAS 100% HTML ================= */
+  .cal-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 8px 0;
+  }
+  .cal-table th {
+    background: #000000;
+    color: #ffffff;
+    border: 1.5px solid #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    padding: 5px 2px;
+  }
+  .cal-table td {
+    border: 1.5px solid #000000;
+    height: 40px;
+    padding: 0;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+  }
+  .day-lbl {
+    display: block;
+    width: 100%;
+    height: 38px;
+    line-height: 38px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-chk:checked + .day-lbl {
+    background: #000000;
+    color: #ffffff;
+    font-weight: bold;
+  }
+  .day-chk:checked + .day-lbl::after {
+    content: " ☠";
+  }
+  .empty-day { background: #eeeeee; }
+</style>
+</head>
+<body>
+
+  <!-- Radios de Navegación Principal (100% HTML sin JavaScript) -->
+  <input type="radio" name="nav" id="tab-portada" class="ctrl" checked>
+  <input type="radio" name="nav" id="tab-estante" class="ctrl">
+  <input type="radio" name="nav" id="tab-inicio" class="ctrl">
+  <input type="radio" name="nav" id="tab-rachas" class="ctrl">
+
+  <!-- Radios de Selección de Libro Activo -->
+  <input type="radio" name="book" id="bk-1" class="ctrl" checked>
+  <input type="radio" name="book" id="bk-2" class="ctrl">
+  <input type="radio" name="book" id="bk-3" class="ctrl">
+  <input type="radio" name="book" id="bk-4" class="ctrl">
+  <input type="radio" name="book" id="bk-5" class="ctrl">
+  <input type="radio" name="book" id="bk-6" class="ctrl">
+  <input type="radio" name="book" id="bk-7" class="ctrl">
+  <input type="radio" name="book" id="bk-8" class="ctrl">
+
+  <!-- Radios de Filtro de Estantería -->
+  <input type="radio" name="flt" id="flt-all" class="ctrl" checked>
+  <input type="radio" name="flt" id="flt-read" class="ctrl">
+  <input type="radio" name="flt" id="flt-want" class="ctrl">
+  <input type="radio" name="flt" id="flt-done" class="ctrl">
+  <input type="radio" name="flt" id="flt-fave" class="ctrl">
+
+  <!-- Toggle Tamaño de Fuente Lector -->
+  <input type="checkbox" id="font-lg" class="ctrl">
+
+  <!-- Barra de estado Kindle Matcha -->
+  <div class="kindle-bar">
+    <div class="kb-l">☠ KINDLE MATCHA • BIBLIOTECA DAMAR</div>
+    <div class="kb-r">E-INK 300 PPI</div>
+  </div>
+
+  <!-- Barra de Navegación con Labels HTML puros -->
+  <div class="nav-bar">
+    <label for="tab-portada" class="nav-lbl">☠ Portada</label>
+    <label for="tab-estante" class="nav-lbl">☠ Estante</label>
+    <label for="tab-inicio" class="nav-lbl">☠ Inicio</label>
+    <label for="tab-rachas" class="nav-lbl">☠ Rachas</label>
+  </div>
+
+  <!-- ==================== 1. PORTADA: CALAVERA CON LIBRO EN TINTA DIGITAL ==================== -->
+  <div id="scr-portada" class="screen">
+    <div class="cover-outer">
+      <div class="cover-inner">
+        <div class="cover-banner">✦ BIBLIOTECA DAMAR ✦</div>
+
+        <!-- Ilustración Grabada en Tinta Digital: Calavera con un Libro -->
+        <svg class="skull-svg" viewBox="0 0 300 310" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="288" height="298" rx="10" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+          <rect x="13" y="13" width="274" height="284" rx="6" fill="none" stroke="#000000" stroke-width="1.5"/>
+
+          <!-- Estrellas y luna creciente -->
+          <polygon points="56,42 59,52 69,55 59,58 56,68 53,58 43,55 53,52" fill="#000000"/>
+          <polygon points="244,42 247,52 257,55 247,58 244,68 241,58 231,55 241,52" fill="#000000"/>
+          <circle cx="88" cy="36" r="2.5" fill="#000000"/>
+          <circle cx="212" cy="36" r="2.5" fill="#000000"/>
+          <path d="M145,26 A10,10 0 1,0 158,38 A8,8 0 1,1 145,26 Z" fill="#000000"/>
+
+          <!-- Cráneo grabado en tinta -->
+          <path d="M98,108 C98,58 202,58 202,108 C202,132 190,146 184,156 L181,182 L119,182 L116,156 C110,146 98,132 98,108 Z" fill="#ffffff" stroke="#000000" stroke-width="3.5"/>
+          <path d="M122,74 Q150,66 178,74" fill="none" stroke="#000000" stroke-width="1.8"/>
+          <path d="M130,81 Q150,75 170,81" fill="none" stroke="#000000" stroke-width="1.5"/>
+          <polygon points="150,86 154,93 150,100 146,93" fill="#000000"/>
+
+          <!-- Cuencas oculares -->
+          <ellipse cx="128" cy="122" rx="16" ry="18" fill="#000000"/>
+          <ellipse cx="172" cy="122" rx="16" ry="18" fill="#000000"/>
+          <circle cx="123" cy="116" r="3" fill="#ffffff"/>
+          <circle cx="167" cy="116" r="3" fill="#ffffff"/>
+
+          <!-- Pómulos y cavidad nasal -->
+          <path d="M104,136 Q116,144 122,154" fill="none" stroke="#000000" stroke-width="2.5"/>
+          <path d="M196,136 Q184,144 178,154" fill="none" stroke="#000000" stroke-width="2.5"/>
+          <path d="M150,136 L142,154 Q150,151 158,154 Z" fill="#000000"/>
+
+          <!-- Dentadura -->
+          <line x1="122" y1="168" x2="178" y2="168" stroke="#000000" stroke-width="2.5"/>
+          <line x1="130" y1="160" x2="130" y2="182" stroke="#000000" stroke-width="2"/>
+          <line x1="140" y1="160" x2="140" y2="182" stroke="#000000" stroke-width="2"/>
+          <line x1="150" y1="160" x2="150" y2="182" stroke="#000000" stroke-width="2"/>
+          <line x1="160" y1="160" x2="160" y2="182" stroke="#000000" stroke-width="2"/>
+          <line x1="170" y1="160" x2="170" y2="182" stroke="#000000" stroke-width="2"/>
+
+          <!-- Libro abierto -->
+          <polygon points="38,205 150,224 262,205 256,266 150,284 44,266" fill="#000000"/>
+          <path d="M46,198 Q98,192 150,214 L150,274 Q98,254 48,258 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+          <path d="M254,198 Q202,192 150,214 L150,274 Q202,254 252,258 Z" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+          <line x1="150" y1="214" x2="150" y2="274" stroke="#000000" stroke-width="2.5"/>
+
+          <polygon points="94,216 96,222 102,224 96,226 94,232 92,226 86,224 92,222" fill="#000000"/>
+          <line x1="64" y1="240" x2="134" y2="248" stroke="#000000" stroke-width="2"/>
+          <line x1="64" y1="249" x2="134" y2="257" stroke="#000000" stroke-width="2"/>
+          <line x1="166" y1="218" x2="236" y2="210" stroke="#000000" stroke-width="2"/>
+          <line x1="166" y1="228" x2="236" y2="220" stroke="#000000" stroke-width="2"/>
+          <line x1="166" y1="238" x2="236" y2="230" stroke="#000000" stroke-width="2"/>
+          <line x1="166" y1="248" x2="220" y2="242" stroke="#000000" stroke-width="2"/>
+
+          <!-- Falanges sujetando el libro -->
+          <rect x="34" y="218" width="16" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <rect x="34" y="228" width="18" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <rect x="35" y="238" width="16" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <rect x="250" y="218" width="16" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <rect x="248" y="228" width="18" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+          <rect x="249" y="238" width="16" height="7" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+        </svg>
+
+        <!-- Lomos Apilados en el pie de portada (al tocar uno, cambia al Estante y abre ese libro) -->
+        <div class="cover-foot">
+          <div class="cover-foot-hdr">☠ Lomos Apilados en Biblioteca Damar (Toca un libro para abrirlo) ☠</div>
+          <div class="foot-row">
+            <label for="tab-estante" class="foot-spine-lbl" onclick="document.getElementById('bk-1').checked=true">EL LEGADO ROBADO</label>
+            <label for="tab-estante" class="foot-spine-lbl inv" onclick="document.getElementById('bk-3').checked=true">DUNGEON CRAWLER CARL</label>
+            <label for="tab-estante" class="foot-spine-lbl" onclick="document.getElementById('bk-5').checked=true">DARK AND WILD WOOD</label>
+          </div>
+          <div class="foot-row" style="margin-top:3px;">
+            <label for="tab-estante" class="foot-spine-lbl inv" onclick="document.getElementById('bk-6').checked=true">THE SHIPPERS</label>
+            <label for="tab-estante" class="foot-spine-lbl" onclick="document.getElementById('bk-4').checked=true">GOOD SPIRITS</label>
+            <label for="tab-estante" class="foot-spine-lbl inv" onclick="document.getElementById('bk-8').checked=true">Y NO QUEDÓ NINGUNO</label>
+          </div>
+        </div>
+
+        <label for="tab-estante" class="btn btn-dark btn-full">☠ Abrir Estantería Kindle</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ESTANTERÍA INTERACTIVA KINDLE MATCHA ==================== -->
+  <div id="scr-estante" class="screen">
+
+    <!-- Fichas individuales de cada libro (100% HTML/CSS) -->
+    <!-- LIBRO 1 -->
+    <div id="card-1" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">EL LEGADO ROBADO</div></div>
+        <div class="insp-right">
+          <div class="insp-t">El legado robado</div>
+          <div class="insp-a">Holly Black</div>
+          <div class="insp-s">Han pasado ocho años desde la Batalla de la Serpiente, pero en el norte helado, lady Nore de la Corte de los Dientes ha recuperado una antigua reliquia.</div>
+          <div><span class="badge">NOVELA</span><span class="badge">FANTÁSTICO</span><span class="badge">LEYENDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">15%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:15%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 181</div>
+          </div>
+          <div>
+            <label for="rdr-1" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-1" class="ctrl fav-chk" checked><label for="fav-1" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=El+legado+robado+Holly+Black" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-1" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ El legado robado — Capítulo 1</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-1" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">El invierno en el norte no perdona a quienes olvidan los antiguos pactos de las hadas. Suren observa desde las sombras del bosque helado mientras los mensajeros de la Corte de los Dientes cruzan la frontera.<br><br>Toca "Aa + / -" para alternar el tamaño de letra de tu Kindle Matcha o "Cerrar [X]" para volver a la repisa.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 2 -->
+    <div id="card-2" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">EL TRONO DEL PRISIONERO</div></div>
+        <div class="insp-right">
+          <div class="insp-t">El trono del prisionero</div>
+          <div class="insp-a">Holly Black</div>
+          <div class="insp-s">Secuela directa en las tierras heladas de Elfhame donde la lealtad se mide en hierro y magia oscura.</div>
+          <div><span class="badge">FANTÁSTICO</span><span class="badge">POR LEER</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">0%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:0%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 1</div>
+          </div>
+          <div>
+            <label for="rdr-2" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-2" class="ctrl fav-chk"><label for="fav-2" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=El+trono+del+prisionero+Holly+Black" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-2" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ El trono del prisionero</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-2" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">El trono del prisionero — Holly Black.<br><br>Listo en tu estantería Kindle Matcha para iniciar lectura.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 3 -->
+    <div id="card-3" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">DUNGEON CRAWLER CARL</div></div>
+        <div class="insp-right">
+          <div class="insp-t">Dungeon Crawler Carl</div>
+          <div class="insp-a">Matt Dinniman</div>
+          <div class="insp-s">Un hombre y el gato premiado de su exnovia deben sobrevivir en un calabozo televisado a nivel galáctico.</div>
+          <div><span class="badge">CIENCIA FICCIÓN</span><span class="badge">LEYENDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">42%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:42%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 505</div>
+          </div>
+          <div>
+            <label for="rdr-3" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-3" class="ctrl fav-chk" checked><label for="fav-3" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=Dungeon+Crawler+Carl" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-3" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ Dungeon Crawler Carl — Nivel 1</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-3" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">Nivel 1 — Dungeon Crawler Carl.<br><br>La entrada al calabozo se abrió en mitad de la noche nevada mientras Princess Donut maullaba indignada.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 4 -->
+    <div id="card-4" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">GOOD SPIRITS</div></div>
+        <div class="insp-right">
+          <div class="insp-t">Good Spirits</div>
+          <div class="insp-a">B.K. Borison</div>
+          <div class="insp-s">Una historia acogedora sobre segundas oportunidades, magia invernal y espíritus navideños.</div>
+          <div><span class="badge">ROMANCE</span><span class="badge">LEÍDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">100%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:100%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Final</div>
+          </div>
+          <div>
+            <label for="rdr-4" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-4" class="ctrl fav-chk"><label for="fav-4" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=Good+Spirits+BK+Borison" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-4" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ Good Spirits — Completado</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-4" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">Good Spirits — B.K. Borison.<br><br>Libro completado al 100% en Biblioteca Damar.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 5 -->
+    <div id="card-5" class="book-card">
+      <div class="inspector">
+        <div class="insp-left" style="background:#141414; color:#ffffff;"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">DARK AND WILD WOOD</div></div>
+        <div class="insp-right">
+          <div class="insp-t">Dark and Wild Wood</div>
+          <div class="insp-a">Sarah Nicole Lemon</div>
+          <div class="insp-s">En los límites del bosque salvaje, los secretos familiares despiertan bajo la luna llena.</div>
+          <div><span class="badge">FANTASÍA OSCURA</span><span class="badge">LEYENDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">28%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:28%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 337</div>
+          </div>
+          <div>
+            <label for="rdr-5" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-5" class="ctrl fav-chk" checked><label for="fav-5" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=Dark+and+Wild+Wood" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-5" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ Dark and Wild Wood</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-5" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">Dark and Wild Wood — Sarah Nicole Lemon.<br><br>El bosque siempre reclama lo que le pertenece cuando cae la noche.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 6 -->
+    <div id="card-6" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">THE SHIPPERS</div></div>
+        <div class="insp-right">
+          <div class="insp-t">The Shippers</div>
+          <div class="insp-a">Katherine Center</div>
+          <div class="insp-s">Capítulo Once: "Solo quiero que no tengas que hacer esto a solas."</div>
+          <div><span class="badge">NOVELA</span><span class="badge">LEYENDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">64%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:64%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 769</div>
+          </div>
+          <div>
+            <label for="rdr-6" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-6" class="ctrl fav-chk" checked><label for="fav-6" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=The+Shippers" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-6" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ The Shippers — Capítulo Once</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-6" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">Capítulo Once<br><br>"Solo quiero que no tengas que hacer esto a solas."</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 7 -->
+    <div id="card-7" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">A FAR BETTER THING</div></div>
+        <div class="insp-right">
+          <div class="insp-t">A Far Better Thing</div>
+          <div class="insp-a">H.G. Parry</div>
+          <div class="insp-s">Una reinterpretación mágica y gótica inspirada en Historia de dos ciudades.</div>
+          <div><span class="badge">FANTÁSTICO</span><span class="badge">POR LEER</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">0%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:0%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Pos. 1</div>
+          </div>
+          <div>
+            <label for="rdr-7" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-7" class="ctrl fav-chk"><label for="fav-7" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=A+Far+Better+Thing+HG+Parry" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-7" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ A Far Better Thing</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-7" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">A Far Better Thing — H.G. Parry.<br><br>Disponible en tu Kindle Matcha.</div>
+      </div>
+    </div>
+
+    <!-- LIBRO 8 -->
+    <div id="card-8" class="book-card">
+      <div class="inspector">
+        <div class="insp-left"><div style="font-size:18px;">☠</div><div style="font-size:11px; font-weight:bold; margin-top:6px;">Y NO QUEDÓ NINGUNO</div></div>
+        <div class="insp-right">
+          <div class="insp-t">Y no quedó ninguno</div>
+          <div class="insp-a">Agatha Christie</div>
+          <div class="insp-s">Diez desconocidos invitados a una isla aislada empiezan a desaparecer uno tras otro.</div>
+          <div><span class="badge">MISTERIO</span><span class="badge">LEÍDO</span></div>
+          <div class="prog-tbl">
+            <div style="display:table-cell; width:36px;">100%</div>
+            <div style="display:table-cell; vertical-align:middle;"><div class="prog-bg"><div class="prog-fg" style="width:100%;"></div></div></div>
+            <div style="display:table-cell; width:56px; text-align:right;">Final</div>
+          </div>
+          <div>
+            <label for="rdr-8" class="btn btn-dark">☠ Abrir / Cerrar Libro</label>
+            <input type="checkbox" id="fav-8" class="ctrl fav-chk" checked><label for="fav-8" class="btn fav-btn">♥ Fave</label>
+            <a class="btn" href="https://www.amazon.com/s?i=digital-text&k=Y+no+quedo+ninguno+Agatha+Christie" target="_blank">Tienda</a>
+          </div>
+        </div>
+      </div>
+      <input type="checkbox" id="rdr-8" class="ctrl rdr-toggle">
+      <div class="reader-box">
+        <div style="display:table; width:100%;">
+          <div style="display:table-cell; font-weight:bold;">☠ Y no quedó ninguno</div>
+          <div style="display:table-cell; text-align:right;">
+            <label for="font-lg" class="btn" style="padding:3px 7px;">Aa + / -</label>
+            <label for="rdr-8" class="btn btn-dark" style="padding:3px 7px;">Cerrar [X]</label>
+          </div>
+        </div>
+        <div class="reader-txt">Y no quedó ninguno — Agatha Christie.<br><br>Diez soldaditos fueron a cenar; uno se atragantó y quedaron nueve...</div>
+      </div>
+    </div>
+
+    <!-- Filtros nativos HTML -->
+    <div class="filters-tbl">
+      <label for="flt-all" class="flt-lbl">TODOS</label>
+      <label for="flt-read" class="flt-lbl">LEYENDO</label>
+      <label for="flt-want" class="flt-lbl">POR LEER</label>
+      <label for="flt-done" class="flt-lbl">LEÍDOS</label>
+      <label for="flt-fave" class="flt-lbl">FAVES ♥</label>
+    </div>
+
+    <!-- Repisa de Lomos Verticales (Labels HTML puros) -->
+    <div class="shelf-box">
+      <div class="spines-tbl">
+        <label for="bk-1" class="spine-cell st-0 cat-read"><span class="vert-lbl">El legado robado — Holly Black</span></label>
+        <label for="bk-2" class="spine-cell st-1 cat-want not-fave"><span class="vert-lbl">El trono del prisionero — Holly Black</span></label>
+        <label for="bk-3" class="spine-cell st-2 cat-read"><span class="vert-lbl">Dungeon Crawler Carl — Matt Dinniman</span></label>
+        <label for="bk-4" class="spine-cell st-3 cat-done not-fave"><span class="vert-lbl">Good Spirits — B.K. Borison</span></label>
+        <label for="bk-5" class="front-cover-cell cat-read">
+          <div style="font-size:12px;">☠</div>
+          <div style="font-size:12px; font-weight:bold; margin:8px 0;">DARK AND WILD WOOD</div>
+          <div style="font-family:Arial,sans-serif; font-size:9px; border-top:1px solid #fff; padding-top:4px;">SARAH N. LEMON</div>
+        </label>
+        <label for="bk-6" class="spine-cell st-0 cat-read"><span class="vert-lbl">The Shippers — Katherine Center</span></label>
+        <label for="bk-7" class="spine-cell st-2 cat-want not-fave"><span class="vert-lbl">A Far Better Thing — H.G. Parry</span></label>
+        <label for="bk-8" class="spine-cell st-1 cat-done"><span class="vert-lbl">Y no quedó ninguno — Agatha Christie</span></label>
+      </div>
+    </div>
+    <div class="shelf-ledge"></div>
+
+    <!-- Menú Desplegable Nativo HTML (<details>) para Integrar Libros / Send to Kindle -->
+    <details class="kindle-details">
+      <summary>☠ + Integrar Archivos Kindle / Nuevo Libro (Toca aquí)</summary>
+      <div class="details-body">
+        <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold; margin-bottom:4px;">SELECCIONAR ARCHIVOS (EPUB, MOBI, AZW3, PDF, TXT):</div>
+        <input type="file" multiple style="margin-bottom:8px;">
+        <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold; margin-bottom:4px;">ANOTAR NUEVO LIBRO O NOTA:</div>
+        <input type="text" placeholder="Título del libro...">
+        <input type="text" placeholder="Autor...">
+        <textarea rows="2" placeholder="Sinopsis o nota personal..."></textarea>
+      </div>
+    </details>
+  </div>
+
+  <!-- ==================== 3. INICIO / DASHBOARD ==================== -->
+  <div id="scr-inicio" class="screen">
+    <div class="box-dark">
+      <div style="font-family:Arial,sans-serif; font-size:10px; opacity:0.85;">CONTINUAR LEYENDO EN KINDLE</div>
+      <div style="font-size:16px; font-weight:bold; margin:4px 0;">El legado robado</div>
+      <div style="font-family:Arial,sans-serif; font-size:11px; margin-bottom:8px;">Holly Black • 15% completado</div>
+      <label for="tab-estante" class="btn" style="background:#fff; color:#000; border-color:#fff;" onclick="document.getElementById('bk-1').checked=true; document.getElementById('rdr-1').checked=true;">► Reanudar Lectura</label>
+    </div>
+
+    <div class="two-col">
+      <div class="c-l">
+        <div class="box">
+          <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold;">☠ RACHA ACTUAL</div>
+          <div style="font-size:20px; font-weight:bold; margin:4px 0;">7 días</div>
+          <div style="font-size:12px; letter-spacing:2px;">●●●●●●●</div>
+        </div>
+      </div>
+      <div class="c-r">
+        <div class="box">
+          <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold;">☠ META DE HOY</div>
+          <div style="font-size:13px; font-weight:bold; margin:4px 0;">Bloques de 15 min:</div>
+          <input type="checkbox" id="m-15" class="ctrl min-chk" checked><label for="m-15" class="btn">+15m</label>
+          <input type="checkbox" id="m-30" class="ctrl min-chk"><label for="m-30" class="btn">+30m</label>
+          <input type="checkbox" id="m-45" class="ctrl min-chk"><label for="m-45" class="btn">+45m</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold; margin-bottom:4px;">❞ CITA DESTACADA DEL DÍA</div>
+      <div style="font-style:italic; font-size:13px; margin-bottom:4px;">"Solo quiero que no tengas que hacer esto a solas."</div>
+      <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold;">The Shippers • Capítulo Once</div>
+    </div>
+
+    <div class="box">
+      <div style="font-family:Arial,sans-serif; font-size:10px; font-weight:bold; margin-bottom:6px;">☠ RETOMAR LECTURA RÁPIDA</div>
+      <label for="tab-estante" class="btn" onclick="document.getElementById('bk-1').checked=true">El legado robado (15%)</label>
+      <label for="tab-estante" class="btn" onclick="document.getElementById('bk-3').checked=true">Dungeon Crawler Carl (42%)</label>
+      <label for="tab-estante" class="btn" onclick="document.getElementById('bk-5').checked=true">Dark and Wild Wood (28%)</label>
+      <label for="tab-estante" class="btn" onclick="document.getElementById('bk-6').checked=true">The Shippers (64%)</label>
+    </div>
+  </div>
+
+  <!-- ==================== 4. CALENDARIO Y RACHAS 100% HTML ==================== -->
+  <div id="scr-rachas" class="screen">
+    <div class="box" style="text-align:center;">
+      <div style="display:table; width:100%;">
+        <div style="display:table-cell; width:33%;">
+          <div style="font-size:20px; font-weight:bold;">7</div>
+          <div style="font-family:Arial,sans-serif; font-size:10px;">RACHA ACTUAL</div>
+        </div>
+        <div style="display:table-cell; width:33%; border-left:2px solid #000; border-right:2px solid #000;">
+          <div style="font-size:20px; font-weight:bold;">14</div>
+          <div style="font-family:Arial,sans-serif; font-size:10px;">MEJOR RACHA</div>
+        </div>
+        <div style="display:table-cell; width:33%;">
+          <div style="font-size:12px; font-weight:bold;">TOCA UN DÍA</div>
+          <div style="font-family:Arial,sans-serif; font-size:10px;">PARA MARCAR ☠</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; font-weight:bold; margin:6px 0;">DICIEMBRE 2026</div>
+
+    <table class="cal-table">
+      <thead>
+        <tr><th>LUN</th><th>MAR</th><th>MIÉ</th><th>JUE</th><th>VIE</th><th>SÁB</th><th>DOM</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="empty-day"></td>
+          <td><input type="checkbox" id="d-1" class="ctrl day-chk" checked><label for="d-1" class="day-lbl">1</label></td>
+          <td><input type="checkbox" id="d-2" class="ctrl day-chk" checked><label for="d-2" class="day-lbl">2</label></td>
+          <td><input type="checkbox" id="d-3" class="ctrl day-chk"><label for="d-3" class="day-lbl">3</label></td>
+          <td><input type="checkbox" id="d-4" class="ctrl day-chk"><label for="d-4" class="day-lbl">4</label></td>
+          <td><input type="checkbox" id="d-5" class="ctrl day-chk"><label for="d-5" class="day-lbl">5</label></td>
+          <td><input type="checkbox" id="d-6" class="ctrl day-chk"><label for="d-6" class="day-lbl">6</label></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="d-7" class="ctrl day-chk"><label for="d-7" class="day-lbl">7</label></td>
+          <td><input type="checkbox" id="d-8" class="ctrl day-chk" checked><label for="d-8" class="day-lbl">8</label></td>
+          <td><input type="checkbox" id="d-9" class="ctrl day-chk" checked><label for="d-9" class="day-lbl">9</label></td>
+          <td><input type="checkbox" id="d-10" class="ctrl day-chk" checked><label for="d-10" class="day-lbl">10</label></td>
+          <td><input type="checkbox" id="d-11" class="ctrl day-chk" checked><label for="d-11" class="day-lbl">11</label></td>
+          <td><input type="checkbox" id="d-12" class="ctrl day-chk" checked><label for="d-12" class="day-lbl">12</label></td>
+          <td><input type="checkbox" id="d-13" class="ctrl day-chk" checked><label for="d-13" class="day-lbl">13</label></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="d-14" class="ctrl day-chk" checked><label for="d-14" class="day-lbl">14</label></td>
+          <td><input type="checkbox" id="d-15" class="ctrl day-chk"><label for="d-15" class="day-lbl">15</label></td>
+          <td><input type="checkbox" id="d-16" class="ctrl day-chk"><label for="d-16" class="day-lbl">16</label></td>
+          <td><input type="checkbox" id="d-17" class="ctrl day-chk"><label for="d-17" class="day-lbl">17</label></td>
+          <td><input type="checkbox" id="d-18" class="ctrl day-chk"><label for="d-18" class="day-lbl">18</label></td>
+          <td><input type="checkbox" id="d-19" class="ctrl day-chk"><label for="d-19" class="day-lbl">19</label></td>
+          <td><input type="checkbox" id="d-20" class="ctrl day-chk"><label for="d-20" class="day-lbl">20</label></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="d-21" class="ctrl day-chk"><label for="d-21" class="day-lbl">21</label></td>
+          <td><input type="checkbox" id="d-22" class="ctrl day-chk"><label for="d-22" class="day-lbl">22</label></td>
+          <td><input type="checkbox" id="d-23" class="ctrl day-chk"><label for="d-23" class="day-lbl">23</label></td>
+          <td><input type="checkbox" id="d-24" class="ctrl day-chk"><label for="d-24" class="day-lbl">24</label></td>
+          <td><input type="checkbox" id="d-25" class="ctrl day-chk"><label for="d-25" class="day-lbl">25</label></td>
+          <td><input type="checkbox" id="d-26" class="ctrl day-chk"><label for="d-26" class="day-lbl">26</label></td>
+          <td><input type="checkbox" id="d-27" class="ctrl day-chk"><label for="d-27" class="day-lbl">27</label></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="d-28" class="ctrl day-chk"><label for="d-28" class="day-lbl">28</label></td>
+          <td><input type="checkbox" id="d-29" class="ctrl day-chk"><label for="d-29" class="day-lbl">29</label></td>
+          <td><input type="checkbox" id="d-30" class="ctrl day-chk"><label for="d-30" class="day-lbl">30</label></td>
+          <td><input type="checkbox" id="d-31" class="ctrl day-chk"><label for="d-31" class="day-lbl">31</label></td>
+          <td class="empty-day"></td>
+          <td class="empty-day"></td>
+          <td class="empty-day"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
